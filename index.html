@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Priyanshi Choudhary — Researcher, Builder &amp; CS/AI Undergraduate</title>
+  <meta name="description" content="Portfolio of Priyanshi Choudhary — First-year B.Tech CSE & AI student at Newton School of Technology, Rishihood University. 2x Podium Finisher @ LSR, DU & TERI SAS." />
+
+  <!-- Google Fonts: Inter (900), Figtree (300-600), IBM Plex Mono (400-500) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#f6f4f0',
+            warm: '#efe9df',
+            ink: '#171412',
+            vermilion: '#ff4829',
+            stone: '#77716e',
+          },
+          fontFamily: {
+            display: ['Inter', 'sans-serif'],
+            sans: ['Figtree', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- GSAP + ScrollTrigger CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg-paper: #f6f4f0;
+      --bg-warm: #efe9df;
+      --ink: #171412;
+      --vermilion: #ff4829;
+      --stone: #77716e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: 'Figtree', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: var(--vermilion);
+      color: #f6f4f0;
+    }
+
+    /* Subtle paper grain overlay */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Opening Ink Splash */
+    #intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #171412;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      cursor: pointer;
+      clip-path: circle(150% at 50% 50%);
+      transition: clip-path 0.9s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.4s ease;
+    }
+
+    #intro-splash.is-done {
+      clip-path: circle(0% at 50% 50%);
+      pointer-events: none;
+    }
+
+    .ink-trace-path {
+      stroke-dasharray: 620;
+      stroke-dashoffset: 620;
+      animation: inkTrace 1.15s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+
+    @keyframes inkTrace {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Giant Split Name Masked Baseline */
+    .char-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      line-height: 0.86;
+    }
+
+    .char-inner {
+      display: inline-block;
+      transform: translateY(110%);
+      will-change: transform;
+    }
+
+    /* Custom Ink-Spotlight Cursor (Desktop) */
+    @media (pointer: fine) {
+      .hero-stage {
+        cursor: none;
+      }
+    }
+
+    #ink-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: var(--vermilion);
+      pointer-events: none;
+      z-index: 80;
+      transform: translate(-50%, -50%) scale(0);
+      transition: transform 0.2s ease, width 0.2s ease, height 0.2s ease;
+      mix-blend-mode: multiply;
+    }
+
+    #ink-cursor.is-active {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    #ink-cursor.is-expanded {
+      width: 54px;
+      height: 54px;
+      opacity: 0.85;
+    }
+
+    /* Printer's Proof Spotlight Layer */
+    .proof-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      clip-path: circle(0px at var(--mx, 50%) var(--my, 50%));
+      transition: clip-path 0.08s ease-out;
+      z-index: 25;
+    }
+
+    .hero-stage:hover .proof-layer {
+      clip-path: circle(145px at var(--mx, 50%) var(--my, 50%));
+    }
+
+    .proof-text-outline {
+      -webkit-text-stroke: 2px #ff4829;
+      color: transparent;
+    }
+
+    .proof-portrait {
+      filter: url(#printers-proof) contrast(1.25) brightness(1.04);
+    }
+
+    /* 3D Hardcover Book Showcase */
+    .book-scene {
+      perspective: 1400px;
+    }
+
+    .book-3d {
+      position: relative;
+      width: 240px;
+      height: 310px;
+      transform-style: preserve-3d;
+      transform: rotateY(-18deg) rotateX(6deg);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .book-3d:hover {
+      transform: rotateY(-10deg) rotateX(3deg) translateY(-4px);
+    }
+
+    .book-3d.is-open {
+      transform: rotateY(0deg) rotateX(0deg) translateX(24px);
+    }
+
+    .book-cover {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+      border-radius: 3px 8px 8px 3px;
+      box-shadow: 12px 18px 32px rgba(23, 20, 18, 0.22);
+    }
+
+    .book-3d.is-open .book-cover {
+      transform: rotateY(-142deg);
+    }
+
+    .book-cover-front,
+    .book-cover-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 3px 8px 8px 3px;
+    }
+
+    .book-cover-back {
+      transform: rotateY(180deg);
+      background: #efe9df;
+      border: 1px solid rgba(23, 20, 18, 0.14);
+    }
+
+    .book-pages {
+      position: absolute;
+      inset: 4px 4px 4px 0;
+      background: #f6f4f0;
+      border: 1px solid rgba(23, 20, 18, 0.16);
+      border-radius: 2px 6px 6px 2px;
+      z-index: 1;
+      box-shadow: inset 6px 0 12px rgba(23, 20, 18, 0.08), 8px 12px 24px rgba(23, 20, 18, 0.12);
+    }
+
+    .book-spine {
+      position: absolute;
+      top: 0;
+      left: -14px;
+      width: 16px;
+      height: 100%;
+      background: #171412;
+      transform: rotateY(-90deg);
+      transform-origin: right center;
+      border-radius: 2px 0 0 2px;
+    }
+
+    /* Self-Writing Typewriter Pad */
+    .typewriter-pad {
+      transform: rotate(-1.5deg);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+
+    .typewriter-pad:hover {
+      transform: rotate(0deg) translateY(-2px);
+    }
+
+    .typewriter-pad.is-sealed {
+      transform: rotate(0deg) scale(0.96);
+    }
+
+    .ink-stamp {
+      opacity: 0;
+      transform: scale(1.6) rotate(-12deg);
+      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ink-stamp.is-stamped {
+      opacity: 0.9;
+      transform: scale(1) rotate(-8deg);
+    }
+
+    .wax-seal {
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .wax-seal.is-visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Editorial image frame */
+    .editorial-img {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .editorial-card:hover .editorial-img {
+      transform: scale(1.03);
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink antialiased">
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- SVG Filter for Printer's Proof Duotone Layer -->
+  <svg class="hidden" aria-hidden="true">
+    <defs>
+      <filter id="printers-proof">
+        <feColorMatrix type="matrix" values="
+          0.33 0.33 0.33 0 0
+          0.33 0.33 0.33 0 0
+          0.33 0.33 0.33 0 0
+          0    0    0    1 0" result="gray" />
+        <feComponentTransfer in="gray" result="duotone">
+          <feFuncR type="table" tableValues="0.98 1.0" />
+          <feFuncG type="table" tableValues="0.24 0.96" />
+          <feFuncB type="table" tableValues="0.14 0.94" />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Custom Ink Cursor (Desktop) -->
+  <div id="ink-cursor" aria-hidden="true"></div>
+
+  <!-- Opening Ink Splash -->
+  <div id="intro-splash" role="dialog" aria-label="Opening animation — click or press any key to skip">
+    <svg width="140" height="140" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="70" cy="70" r="58" stroke="#ff4829" stroke-width="2" class="ink-trace-path" />
+      <path d="M48 92V48H72C82 48 88 54 88 63C88 72 82 78 72 78H48" stroke="#f6f4f0" stroke-width="4" stroke-linecap="square" class="ink-trace-path" />
+    </svg>
+    <p class="mt-5 font-mono text-xs uppercase tracking-[0.25em] text-stone">
+      Priyanshi Choudhary // Portfolio 2026 — Click or press any key
+    </p>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-50 bg-paper/90 backdrop-blur-md border-b border-ink/10">
+    <nav class="max-w-[1400px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="font-mono text-xs sm:text-sm uppercase tracking-[0.18em] font-medium text-ink hover:text-vermilion transition-colors">
+        PRIYANSHI CHOUDHARY
+      </a>
+
+      <div class="hidden md:flex items-center gap-7 font-mono text-xs uppercase tracking-[0.16em] text-stone">
+        <a href="#work" class="hover:text-ink transition-colors">Work &amp; Research</a>
+        <a href="#achievements" class="hover:text-ink transition-colors">Achievements</a>
+        <a href="#stack" class="hover:text-ink transition-colors">Stack</a>
+        <a href="#contact" class="hover:text-ink transition-colors">Contact</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          id="sound-toggle"
+          type="button"
+          class="sound-pill font-mono text-[11px] uppercase tracking-[0.14em] px-3.5 py-1.5 rounded-full border border-ink/20 bg-warm/70 hover:border-vermilion hover:text-vermilion transition-colors"
+          aria-pressed="false"
+        >
+          SOUND: OFF
+        </button>
+        <a
+          href="mailto:priyanshi.link@gmail.com"
+          class="sound-pill hidden sm:inline-flex items-center font-mono text-[11px] uppercase tracking-[0.14em] px-4 py-1.5 rounded-full bg-ink text-paper hover:bg-vermilion transition-colors"
+        >
+          Get in Touch
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="hero-stage relative max-w-[1400px] mx-auto px-5 sm:px-8 pt-8 pb-20 lg:pt-12 lg:pb-28 overflow-hidden">
+      <!-- Top Meta Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.16em] text-stone mb-6">
+        <span>CSE &amp; AI Undergraduate · Newton School of Technology, Rishihood University</span>
+        <span class="text-vermilion font-medium">Open to AI/ML, SDE, Research &amp; PM Internships</span>
+      </div>
+
+      <!-- Main Hero Grid -->
+      <div class="relative min-h-[640px] lg:min-h-[720px] flex flex-col justify-between">
+        <!-- Giant Split Name (Layer 1: Normal) -->
+        <div class="relative z-10 pointer-events-none select-none">
+          <h1 class="font-display font-black uppercase tracking-[-0.04em] text-[13vw] sm:text-[11vw] lg:text-[9.5vw] leading-[0.86] text-vermilion" data-split="PRIYANSHI">
+            PRIYANSHI
+          </h1>
+        </div>
+
+        <!-- Center Portrait + Right 3D Hardcover + Bottom-Left Typewriter Pad -->
+        <div class="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-4 lg:my-0">
+          <!-- Left: Headline & Typewriter Pad -->
+          <div class="lg:col-span-4 order-2 lg:order-1 space-y-6">
+            <p class="text-base sm:text-lg font-medium leading-relaxed text-ink">
+              Researcher <span class="text-vermilion">/</span> 2x Podium Finisher @ LSR, DU &amp; TERI SAS <span class="text-vermilion">/</span> Tech Enthusiast <span class="text-vermilion">/</span> Curious about Robotics &amp; Product Management.
+            </p>
+
+            <!-- Self-Writing Typewriter Pad (TomorrowLetter adaptation) -->
+            <div id="typewriter-pad" class="typewriter-pad relative bg-warm border border-ink/15 rounded-sm p-5 shadow-[0_14px_30px_rgba(23,20,18,0.08)]">
+              <div class="flex items-center justify-between border-b border-ink/10 pb-2.5 mb-3">
+                <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-stone">Field Notes // 2026</span>
+                <span class="font-mono text-[11px] text-vermilion">LIVE</span>
+              </div>
+              <p id="typewriter-text" class="font-mono text-xs sm:text-[13px] leading-relaxed text-ink min-h-[84px]"></p>
+
+              <!-- Ink Stamp & Wax Seal -->
+              <div class="mt-4 pt-3 border-t border-ink/10 flex items-center justify-between">
+                <div id="ink-stamp" class="ink-stamp border-2 border-vermilion text-vermilion font-mono text-[10px] uppercase tracking-[0.2em] px-2 py-0.5 rounded-sm">
+                  VERIFIED // 2026
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="seal-btn" type="button" class="sound-pill font-mono text-[11px] uppercase tracking-[0.14em] px-3 py-1 rounded-full border border-ink/20 hover:border-vermilion hover:text-vermilion transition-colors">
+                    Seal Note
+                  </button>
+                  <div id="wax-seal" class="wax-seal w-7 h-7 rounded-full bg-vermilion text-paper flex items-center justify-center font-display font-black text-xs shadow-md" title="Sealed">
+                    P
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center: Hero Portrait -->
+          <div class="lg:col-span-4 order-1 lg:order-2 flex justify-center">
+            <div class="relative w-[270px] sm:w-[320px] lg:w-[350px] aspect-[4/5] rounded-sm overflow-hidden border-2 border-ink/15 shadow-[0_24px_50px_rgba(23,20,18,0.16)] bg-warm">
+              <img
+                src="./images/hero-portrait.jpg"
+                alt="Priyanshi Choudhary"
+                class="w-full h-full object-cover object-top"
+              />
+              <div class="absolute bottom-3 left-3 right-3 bg-paper/90 backdrop-blur-sm border border-ink/10 px-3 py-1.5 flex items-center justify-between">
+                <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink">B.Tech CSE &amp; AI</span>
+                <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion">New Delhi, IN</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive 3D Hardcover Project Showcase -->
+          <div class="lg:col-span-4 order-3 flex flex-col items-center lg:items-end">
+            <div class="book-scene">
+              <div id="book-3d" class="book-3d" role="button" tabindex="0" aria-label="Interactive 3D project hardcover — click to open or cycle">
+                <div class="book-spine"></div>
+
+                <!-- Inside Spread (revealed when cover opens) -->
+                <div class="book-pages p-5 flex flex-col justify-between">
+                  <div>
+                    <span id="book-tag" class="font-mono text-[10px] uppercase tracking-[0.18em] text-vermilion">Selected Build</span>
+                    <h3 id="book-inside-title" class="font-display font-black text-lg leading-tight mt-1 text-ink"></h3>
+                    <p id="book-inside-desc" class="text-xs leading-relaxed text-stone mt-2.5"></p>
+                  </div>
+                  <div class="space-y-2.5">
+                    <div id="book-inside-stack" class="flex flex-wrap gap-1"></div>
+                    <div class="flex items-center justify-between pt-2 border-t border-ink/10">
+                      <a id="book-inside-link" href="#work" class="font-mono text-[11px] uppercase tracking-[0.14em] text-vermilion hover:underline">
+                        View Case Study →
+                      </a>
+                      <span class="font-mono text-[10px] text-stone" id="book-counter">01 / 04</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Front Cover -->
+                <div class="book-cover">
+                  <div id="book-cover-front" class="book-cover-front bg-ink text-paper p-5 flex flex-col justify-between border border-ink">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-vermilion">EDITION 2026</span>
+                      <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-paper/60">CLICK TO OPEN</span>
+                    </div>
+                    <div>
+                      <p id="book-cover-sub" class="font-mono text-[11px] uppercase tracking-[0.15em] text-paper/70 mb-2"></p>
+                      <h2 id="book-cover-title" class="font-display font-black text-2xl leading-[0.95] tracking-tight uppercase"></h2>
+                    </div>
+                    <div class="pt-3 border-t border-paper/15 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-paper/70">
+                      <span>Priyanshi Choudhary</span>
+                      <span>→</span>
+                    </div>
+                  </div>
+                  <div class="book-cover-back p-5 flex flex-col justify-between">
+                    <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-stone">Ex Libris // PC</span>
+                    <p class="font-mono text-[11px] text-stone leading-relaxed">
+                      Click anywhere on the spread to cycle to the next project.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-stone text-center lg:text-right">
+              Interactive 3D Archive · Click to Open &amp; Cycle
+            </p>
+          </div>
+        </div>
+
+        <!-- Giant Split Name Bottom-Right -->
+        <div class="relative z-10 pointer-events-none select-none text-right mt-2 lg:mt-0">
+          <p class="font-display font-black uppercase tracking-[-0.04em] text-[11.5vw] sm:text-[9.5vw] lg:text-[8.5vw] leading-[0.86] text-ink" data-split="CHOUDHARY">
+            CHOUDHARY
+          </p>
+        </div>
+
+        <!-- Printer's Proof Spotlight Layer (Desktop hover reveal) -->
+        <div class="proof-layer hidden lg:flex flex-col justify-between pointer-events-none select-none" aria-hidden="true">
+          <div class="font-display font-black uppercase tracking-[-0.04em] text-[9.5vw] leading-[0.86] proof-text-outline">
+            PRIYANSHI
+          </div>
+          <div class="flex justify-center">
+            <div class="w-[350px] aspect-[4/5] rounded-sm overflow-hidden">
+              <img src="./images/hero-portrait.jpg" alt="" class="w-full h-full object-cover object-top proof-portrait" />
+            </div>
+          </div>
+          <div class="font-display font-black uppercase tracking-[-0.04em] text-[8.5vw] leading-[0.86] text-right proof-text-outline">
+            CHOUDHARY
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. SELECTED WORK & RESEARCH -->
+    <section id="work" class="border-t border-ink/15 bg-warm/50 py-20 lg:py-28">
+      <div class="max-w-[1400px] mx-auto px-5 sm:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal-up">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-[0.2em] text-vermilion">01 // Selected Work &amp; Research</span>
+            <h2 class="font-display font-black text-4xl sm:text-5xl lg:text-6xl uppercase tracking-tight mt-2">
+              Case Studies &amp; Builds
+            </h2>
+          </div>
+          <p class="text-base sm:text-lg text-stone max-w-md">
+            Research papers, sustainability ventures, and interactive software built with rigor and craft.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+          <!-- Case Study 1: Green Pivot 2026 -->
+          <article class="editorial-card reveal-up bg-paper border border-ink/15 rounded-sm overflow-hidden flex flex-col">
+            <div class="aspect-[16/10] overflow-hidden bg-warm border-b border-ink/10">
+              <img src="./images/green-pivot.jpg" alt="Green Pivot 2026 at TERI SAS" class="editorial-img w-full h-full object-cover" />
+            </div>
+            <div class="p-7 sm:p-9 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="font-mono text-xs uppercase tracking-[0.16em] text-vermilion font-medium">Runner-Up · TERI SAS</span>
+                  <span class="font-mono text-xs text-stone">2026</span>
+                </div>
+                <h3 class="font-display font-black text-2xl sm:text-3xl tracking-tight text-ink">
+                  Green Pivot 2026 — Aden's Cardboard
+                </h3>
+                <p class="text-base sm:text-lg text-stone leading-relaxed mt-3">
+                  Developed a cardboard recycling and upcycling business concept connecting households, scrap collectors, and small businesses to create customised sustainable packaging. Contributed to research, SDG 12-aligned pitch deck, and presentations, including the final crisis round.
+                </p>
+              </div>
+              <div class="mt-6 pt-5 border-t border-ink/10 flex flex-wrap gap-2">
+                <span class="font-mono text-xs px-3 py-1 bg-warm border border-ink/10 rounded-full">Circular Economy</span>
+                <span class="font-mono text-xs px-3 py-1 bg-warm border border-ink/10 rounded-full">SDG 12</span>
+                <span class="font-mono text-xs px-3 py-1 bg-warm border border-ink/10 rounded-full">Crisis Strategy</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Case Study 2: Journalism & India's DPDP Act, 2023 -->
+          <article class="editorial-card reveal-up bg-paper border border-ink/15 rounded-sm overflow-hidden flex flex-col">
+            <div class="aspect-[16/10] overflow-hidden bg-warm border-b border-ink/10">
+              <img src="./images/lsr-talk.jpg" alt="Paper presentation at LSR, University of Delhi" class="editorial-img w-full h-full object-cover object-top" />
+            </div>
+            <div class="p-7 sm:p-9 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="font-mono text-xs uppercase tracking-[0.16em] text-vermilion font-medium">3rd Position · Juxtapose 2026, LSR, DU</span>
+                  <span class="font-mono text-xs text-stone">Publication Pending</span>
+                </div>
+                <h3 class="font-display font-black text-2xl sm:text-3xl tracking-tight text-ink">
+                  Journalism &amp; India's DPDP Act, 2023
+                </h3>
+                <p class="text-base sm:text-lg text-stone leading-relaxed mt-3">
+                  Co-authored the research paper with Aden Malik and Kritika Garg. Prepared the abstract, presentation, and structured the paper according to competition guidelines. Also presented at RULIC 2026.
+                </p>
+              </div>
+              <div class="mt-6 pt-5 border-t border-ink/10 flex flex-wrap gap-2">
+                <span class="font-mono text-xs px-3 py-1 bg-warm border border-ink/10 rounded-full">Policy Research</span>
+                <span class="font-mono text-xs px-3 py-1 bg-warm border border-ink/10 rounded-full">DPDP Act 2023</span>
+                <span class="font-mono text-xs px-3 py-1 bg-warm border border-ink/10 rounded-full">Academic Writing</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Case Study 3: AirpoolAI -->
+          <article class="editorial-card reveal-up bg-paper border border-ink/15 rounded-sm p-7 sm:p-9 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="font-mono text-xs uppercase tracking-[0.16em] text-vermilion font-medium">Delhi-NCR Zonal Finalist · IIT Roorkee</span>
+                <span class="font-mono text-xs text-stone">Ideastorm 2026</span>
+              </div>
+              <h3 class="font-display font-black text-2xl sm:text-3xl tracking-tight text-ink">
+                AirpoolAI
+              </h3>
+              <p class="text-base sm:text-lg text-stone leading-relaxed mt-3">
+                Pitch deck and product architecture for a flight-aware passenger-matching platform coordinating shared airport transfers, reducing per-rider transit costs and idle cab congestion.
+              </p>
+            </div>
+            <div class="mt-6 pt-5 border-t border-ink/10 flex flex-wrap gap-2">
+              <span class="font-mono text-xs px-3 py-1 bg-warm border border-ink/10 rounded-full">Product Strategy</span>
+              <span class="font-mono text-xs px-3 py-1 bg-warm border border-ink/10 rounded-full">Flight-Aware Matching</span>
+              <span class="font-mono text-xs px-3 py-1 bg-warm border border-ink/10 rounded-full">Mobility</span>
+            </div>
+          </article>
+
+          <!-- Case Study 4: HEX AI Chatbot + Problem Solving -->
+          <article class="editorial-card reveal-up bg-paper border border-ink/15 rounded-sm p-7 sm:p-9 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="font-mono text-xs uppercase tracking-[0.16em] text-vermilion font-medium">Personal Build &amp; DSA</span>
+                <span class="font-mono text-xs text-stone">60+ Problems Solved</span>
+              </div>
+              <h3 class="font-display font-black text-2xl sm:text-3xl tracking-tight text-ink">
+                HEX AI Chatbot &amp; Competitive Coding
+              </h3>
+              <p class="text-base sm:text-lg text-stone leading-relaxed mt-3">
+                Personal project featuring a dark-fantasy interface, interactive animations, custom typography, and procedural Web Audio API soundscapes. Alongside 60+ algorithmic problems solved across LeetCode, HackerRank, CodeChef, and Codeforces.
+              </p>
+            </div>
+            <div class="mt-6 pt-5 border-t border-ink/10 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex flex-wrap gap-2">
+                <span class="font-mono text-xs px-3 py-1 bg-warm border border-ink/10 rounded-full">Web Audio API</span>
+                <span class="font-mono text-xs px-3 py-1 bg-warm border border-ink/10 rounded-full">JavaScript</span>
+                <span class="font-mono text-xs px-3 py-1 bg-warm border border-ink/10 rounded-full">DSA</span>
+              </div>
+              <div class="flex items-center gap-4 font-mono text-xs uppercase tracking-[0.14em]">
+                <a href="https://github.com/Priyanshi-Choudhary1408" target="_blank" rel="noopener noreferrer" class="text-vermilion hover:underline">GitHub →</a>
+                <a href="https://codolio.com/profile/Priyanshi_Choudhary" target="_blank" rel="noopener noreferrer" class="text-ink hover:text-vermilion hover:underline">Codolio →</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ACHIEVEMENTS, COMPETITIONS & LEADERSHIP (LARGE, BOLD SCALE) -->
+    <section id="achievements" class="border-t border-ink/15 py-20 lg:py-28">
+      <div class="max-w-[1400px] mx-auto px-5 sm:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal-up">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-[0.2em] text-vermilion">02 // Achievements, Competitions &amp; Leadership</span>
+            <h2 class="font-display font-black text-4xl sm:text-5xl lg:text-6xl uppercase tracking-tight mt-2">
+              Milestones &amp; Impact
+            </h2>
+          </div>
+          <p class="text-base sm:text-lg text-stone max-w-md">
+            National finals, podium finishes, and large-scale campus operations.
+          </p>
+        </div>
+
+        <!-- Featured Photo Milestones (Large 2-Column Grid) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-12">
+          <!-- LSR Juxtapose 2026 -->
+          <div class="editorial-card reveal-up bg-warm/60 border border-ink/15 rounded-sm overflow-hidden">
+            <div class="aspect-[16/10] overflow-hidden border-b border-ink/10">
+              <img src="./images/lsr-cert.jpg" alt="Certificate of Recognition — 3rd Position at Juxtapose 2026, LSR, DU" class="editorial-img w-full h-full object-cover" />
+            </div>
+            <div class="p-8 sm:p-10">
+              <span class="font-mono text-xs uppercase tracking-[0.18em] text-vermilion">19 Nov 2026 · Lady Shri Ram College, DU</span>
+              <h3 class="font-display font-black text-3xl sm:text-4xl tracking-tight mt-2">
+                3rd Position — Juxtapose 2026
+              </h3>
+              <p class="text-lg sm:text-xl text-stone leading-relaxed mt-3">
+                Secured Third Position in CounterTalk Paper Presentation organized by the Department of Journalism, LSR, University of Delhi.
+              </p>
+            </div>
+          </div>
+
+          <!-- TERI SAS Showreel -->
+          <div class="editorial-card reveal-up bg-warm/60 border border-ink/15 rounded-sm overflow-hidden">
+            <div class="aspect-[16/10] overflow-hidden border-b border-ink/10">
+              <img src="./images/teri-showreel.jpg" alt="TERI School of Advanced Studies" class="editorial-img w-full h-full object-cover object-center" />
+            </div>
+            <div class="p-8 sm:p-10">
+              <span class="font-mono text-xs uppercase tracking-[0.18em] text-vermilion">2026 · TERI School of Advanced Studies</span>
+              <h3 class="font-display font-black text-3xl sm:text-4xl tracking-tight mt-2">
+                Runner-Up — Green Pivot 2026
+              </h3>
+              <p class="text-lg sm:text-xl text-stone leading-relaxed mt-3">
+                Podium finish at Aahwaan 2026, pitching Aden's Cardboard circular packaging model through the final crisis round.
+              </p>
+            </div>
+          </div>
+
+          <!-- RULIC 2026 -->
+          <div class="editorial-card reveal-up bg-warm/60 border border-ink/15 rounded-sm overflow-hidden lg:col-span-2 grid grid-cols-1 lg:grid-cols-12">
+            <div class="lg:col-span-6 aspect-[16/10] lg:aspect-auto overflow-hidden border-b lg:border-b-0 lg:border-r border-ink/10">
+              <img src="./images/rulic-2026.jpg" alt="RULIC 2026 Presentation at Rishihood University" class="editorial-img w-full h-full object-cover object-top" />
+            </div>
+            <div class="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center">
+              <span class="font-mono text-xs uppercase tracking-[0.18em] text-vermilion">04–06 Dec 2026 · Rishihood University</span>
+              <h3 class="font-display font-black text-3xl sm:text-4xl tracking-tight mt-2">
+                RULIC 2026 — Research Presentation
+              </h3>
+              <p class="text-lg sm:text-xl text-stone leading-relaxed mt-4">
+                Presented research on Journalism &amp; India's DPDP Act, 2023 at the international conference on Libraries in the AI Era, Digital Humanities &amp; Civilizational Heritage.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leadership & Operations (Large Editorial Cards) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="reveal-up bg-paper border border-ink/15 rounded-sm p-8 sm:p-10">
+            <span class="font-mono text-xs uppercase tracking-[0.18em] text-vermilion">National Finalist (Top 120 Teams)</span>
+            <h3 class="font-display font-black text-2xl sm:text-3xl tracking-tight mt-2">IIT Bombay NEC 2026</h3>
+            <p class="text-lg text-stone leading-relaxed mt-3">
+              Outreach &amp; Partnerships, Team Ignitrons. Contributed approximately 30% of registrations and supported cross-departmental activities.
+            </p>
+          </div>
+
+          <div class="reveal-up bg-paper border border-ink/15 rounded-sm p-8 sm:p-10">
+            <span class="font-mono text-xs uppercase tracking-[0.18em] text-vermilion">Operations &amp; Logistics</span>
+            <h3 class="font-display font-black text-2xl sm:text-3xl tracking-tight mt-2">Damru 2026</h3>
+            <p class="text-lg text-stone leading-relaxed mt-3">
+              Operations &amp; Logistics and Outreach. Coordinated event logistics, on-ground operations, and registrations.
+            </p>
+          </div>
+
+          <div class="reveal-up bg-paper border border-ink/15 rounded-sm p-8 sm:p-10">
+            <span class="font-mono text-xs uppercase tracking-[0.18em] text-vermilion">Student Coordinator</span>
+            <h3 class="font-display font-black text-2xl sm:text-3xl tracking-tight mt-2">Illuminate Workshop, IIT Bombay 2026</h3>
+            <p class="text-lg text-stone leading-relaxed mt-3">
+              Handled registration, venue coordination, and end-to-end on-ground operations.
+            </p>
+          </div>
+
+          <div class="reveal-up bg-paper border border-ink/15 rounded-sm p-8 sm:p-10">
+            <span class="font-mono text-xs uppercase tracking-[0.18em] text-vermilion">4,000+ Applicants</span>
+            <h3 class="font-display font-black text-2xl sm:text-3xl tracking-tight mt-2">CMGGA Examination Volunteer</h3>
+            <p class="text-lg text-stone leading-relaxed mt-3">
+              Volunteer for a large-scale government examination and interview process; managed documentation and registration.
+            </p>
+          </div>
+
+          <div class="reveal-up bg-paper border border-ink/15 rounded-sm p-8 sm:p-10">
+            <span class="font-mono text-xs uppercase tracking-[0.18em] text-vermilion">Community</span>
+            <h3 class="font-display font-black text-2xl sm:text-3xl tracking-tight mt-2">GDG — Event Management Team</h3>
+            <p class="text-lg text-stone leading-relaxed mt-3">
+              Event Management Team Member supporting developer community sessions and campus tech events.
+            </p>
+          </div>
+
+          <div class="reveal-up bg-paper border border-ink/15 rounded-sm p-8 sm:p-10">
+            <span class="font-mono text-xs uppercase tracking-[0.18em] text-vermilion">Ceremonial Host &amp; Speaker</span>
+            <h3 class="font-display font-black text-2xl sm:text-3xl tracking-tight mt-2">Astitva Exhibition</h3>
+            <p class="text-lg text-stone leading-relaxed mt-3">
+              Delivered the welcome and lamp-lighting addresses as Ceremonial Host &amp; Speaker.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SKILLS & TECHNICAL STACK -->
+    <section id="stack" class="border-t border-ink/15 bg-warm/50 py-20 lg:py-28">
+      <div class="max-w-[1400px] mx-auto px-5 sm:px-8">
+        <div class="mb-14 reveal-up">
+          <span class="font-mono text-xs uppercase tracking-[0.2em] text-vermilion">03 // Skills &amp; Technical Stack</span>
+          <h2 class="font-display font-black text-4xl sm:text-5xl lg:text-6xl uppercase tracking-tight mt-2">
+            Typographic Index
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10 border-t border-ink/15 pt-10">
+          <div class="reveal-up">
+            <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-vermilion mb-4">Languages &amp; Core CS</h3>
+            <ul class="space-y-2.5 text-lg font-medium text-ink">
+              <li>Python &amp; C++</li>
+              <li>JavaScript (ES6+)</li>
+              <li>HTML5 &amp; CSS3</li>
+              <li>Data Structures &amp; Algorithms (60+ solved)</li>
+            </ul>
+          </div>
+
+          <div class="reveal-up">
+            <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-vermilion mb-4">Web, AI &amp; Interactive Systems</h3>
+            <ul class="space-y-2.5 text-lg font-medium text-ink">
+              <li>Tailwind CSS &amp; GSAP</li>
+              <li>Web Audio API (Procedural Sound)</li>
+              <li>AI/ML Foundations &amp; Prompting</li>
+              <li>Git &amp; GitHub</li>
+            </ul>
+          </div>
+
+          <div class="reveal-up">
+            <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-vermilion mb-4">Research, Product &amp; Operations</h3>
+            <ul class="space-y-2.5 text-lg font-medium text-ink">
+              <li>Academic Paper Structuring</li>
+              <li>Product Pitching &amp; Deck Design</li>
+              <li>Outreach &amp; Partnerships</li>
+              <li>Large-Scale Event Logistics</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4. CONTACT & FOOTER -->
+  <footer id="contact" class="border-t border-ink/15 bg-ink text-paper py-20 lg:py-24">
+    <div class="max-w-[1400px] mx-auto px-5 sm:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <span class="font-mono text-xs uppercase tracking-[0.2em] text-vermilion">04 // Contact</span>
+          <h2 class="font-display font-black text-4xl sm:text-6xl uppercase tracking-tight leading-[0.95]">
+            Let's build something<br />worth reading.
+          </h2>
+          <p class="text-lg text-paper/75 max-w-xl">
+            Open to AI/ML, Software Development, Research, and Product Management internships.
+          </p>
+          <div class="flex flex-wrap gap-4 pt-2">
+            <a href="mailto:priyanshi.link@gmail.com" class="sound-pill font-mono text-xs uppercase tracking-[0.16em] px-6 py-3 rounded-full bg-vermilion text-paper hover:bg-paper hover:text-ink transition-colors">
+              priyanshi.link@gmail.com
+            </a>
+            <a href="https://www.linkedin.com/in/priyanshi-choudhary-4a74b3414/" target="_blank" rel="noopener noreferrer" class="sound-pill font-mono text-xs uppercase tracking-[0.16em] px-6 py-3 rounded-full border border-paper/25 hover:border-vermilion hover:text-vermilion transition-colors">
+              LinkedIn ↗
+            </a>
+            <a href="https://github.com/Priyanshi-Choudhary1408" target="_blank" rel="noopener noreferrer" class="sound-pill font-mono text-xs uppercase tracking-[0.16em] px-6 py-3 rounded-full border border-paper/25 hover:border-vermilion hover:text-vermilion transition-colors">
+              GitHub ↗
+            </a>
+            <a href="https://codolio.com/profile/Priyanshi_Choudhary" target="_blank" rel="noopener noreferrer" class="sound-pill font-mono text-xs uppercase tracking-[0.16em] px-6 py-3 rounded-full border border-paper/25 hover:border-vermilion hover:text-vermilion transition-colors">
+              Codolio ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="aspect-[4/3] rounded-sm overflow-hidden border border-paper/15">
+            <img src="./images/footer-sunset.jpg" alt="Evening sky" class="w-full h-full object-cover" />
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-16 pt-8 border-t border-paper/15 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.16em] text-paper/50">
+        <span>© 2026 Priyanshi Choudhary</span>
+        <span>Newton School of Technology, Rishihood University</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ==========================================
+      // 1. HTML5 BACKGROUND AUDIO PLAYER
+      // ==========================================
+      let soundEnabled = false;
+      const bgAudio = new Audio('./sound.mp3');
+      bgAudio.loop = true;
+      bgAudio.volume = 0.25;
+
+      function playTick() {}
+      function playWhoosh() {}
+      function playClick() {}
+
+      const soundToggle = document.getElementById('sound-toggle');
+      soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggle.textContent = soundEnabled ? 'SOUND: ON' : 'SOUND: OFF';
+        soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+        if (soundEnabled) {
+          bgAudio.play().catch(() => {});
+        } else {
+          bgAudio.pause();
+        }
+      });
+
+      // ==========================================
+      // 2. OPENING INK SPLASH & SPLIT NAME REVEAL
+      // ==========================================
+      const splash = document.getElementById('intro-splash');
+      let splashDismissed = false;
+
+      function splitTextToChars(el) {
+        const text = el.getAttribute('data-split') || el.textContent.trim();
+        el.innerHTML = text
+          .split('')
+          .map((ch) => `<span class="char-mask"><span class="char-inner">${ch}</span></span>`)
+          .join('');
+      }
+
+      document.querySelectorAll('[data-split]').forEach(splitTextToChars);
+
+      function dismissSplash() {
+        if (splashDismissed) return;
+        splashDismissed = true;
+        splash.classList.add('is-done');
+        if (window.gsap) {
+          gsap.to('.char-inner', {
+            y: '0%',
+            duration: 0.9,
+            stagger: 0.035,
+            ease: 'power4.out',
+            delay: 0.15,
+          });
+        } else {
+          document.querySelectorAll('.char-inner').forEach((c) => (c.style.transform = 'translateY(0%)'));
+        }
+      }
+
+      splash.addEventListener('click', dismissSplash);
+      window.addEventListener('keydown', dismissSplash, { once: true });
+      setTimeout(dismissSplash, 1450);
+
+      // ==========================================
+      // 3. CUSTOM INK-SPOTLIGHT CURSOR (DESKTOP)
+      // ==========================================
+      const heroStage = document.querySelector('.hero-stage');
+      const inkCursor = document.getElementById('ink-cursor');
+
+      if (window.matchMedia('(pointer: fine)').matches && heroStage && inkCursor) {
+        heroStage.addEventListener('mouseenter', () => inkCursor.classList.add('is-active'));
+        heroStage.addEventListener('mouseleave', () => inkCursor.classList.remove('is-active'));
+        heroStage.addEventListener('mousemove', (e) => {
+          inkCursor.style.left = `${e.clientX}px`;
+          inkCursor.style.top = `${e.clientY}px`;
+          const rect = heroStage.getBoundingClientRect();
+          const mx = ((e.clientX - rect.left) / rect.width) * 100;
+          const my = ((e.clientY - rect.top) / rect.height) * 100;
+          heroStage.style.setProperty('--mx', `${mx}%`);
+          heroStage.style.setProperty('--my', `${my}%`);
+        });
+      }
+
+      // ==========================================
+      // 4. INTERACTIVE 3D HARDCOVER PROJECT CAROUSEL
+      // ==========================================
+      const books = [
+        {
+          sub: 'TERI SAS · Runner-Up',
+          title: "Green Pivot 2026",
+          desc: "Cardboard recycling & upcycling venture connecting households, scrap collectors, and SMBs for custom sustainable packaging.",
+          stack: ['Circular Economy', 'SDG 12', 'Crisis Pitch'],
+          link: '#work',
+        },
+        {
+          sub: 'LSR, DU · 3rd Position',
+          title: "DPDP Act & Journalism",
+          desc: "Co-authored research paper examining Journalism & India's DPDP Act, 2023. Presented at Juxtapose 2026 & RULIC 2026.",
+          stack: ['Policy Research', 'Academic Paper', 'LSR DU'],
+          link: '#work',
+        },
+        {
+          sub: 'IIT Roorkee · Zonal Finalist',
+          title: "AirpoolAI",
+          desc: "Flight-aware passenger-matching platform coordinating shared airport transfers to cut transit cost & congestion.",
+          stack: ['Product', 'Mobility', 'Ideastorm 2026'],
+          link: '#work',
+        },
+        {
+          sub: 'Personal Build · Web Audio',
+          title: "HEX AI Chatbot",
+          desc: "Dark-fantasy interface with interactive animations, custom typography, and procedural Web Audio API soundscapes.",
+          stack: ['Web Audio API', 'JavaScript', 'UI Craft'],
+          link: '#work',
+        },
+      ];
+
+      let bookIdx = 0;
+      let isBookOpen = false;
+      const bookEl = document.getElementById('book-3d');
+      const bookCoverTitle = document.getElementById('book-cover-title');
+      const bookCoverSub = document.getElementById('book-cover-sub');
+      const bookInsideTitle = document.getElementById('book-inside-title');
+      const bookInsideDesc = document.getElementById('book-inside-desc');
+      const bookInsideStack = document.getElementById('book-inside-stack');
+      const bookCounter = document.getElementById('book-counter');
+
+      function renderBook(idx) {
+        const b = books[idx];
+        bookCoverTitle.textContent = b.title;
+        bookCoverSub.textContent = b.sub;
+        bookInsideTitle.textContent = b.title;
+        bookInsideDesc.textContent = b.desc;
+        bookInsideStack.innerHTML = b.stack
+          .map((s) => `<span class="font-mono text-[10px] px-2 py-0.5 bg-warm border border-ink/10 rounded-full">${s}</span>`)
+          .join('');
+        bookCounter.textContent = `0${idx + 1} / 0${books.length}`;
+      }
+
+      renderBook(bookIdx);
+
+      function toggleBook() {
+        playWhoosh();
+        if (!isBookOpen) {
+          isBookOpen = true;
+          bookEl.classList.add('is-open');
+        } else {
+          isBookOpen = false;
+          bookEl.classList.remove('is-open');
+          setTimeout(() => {
+            bookIdx = (bookIdx + 1) % books.length;
+            renderBook(bookIdx);
+          }, 350);
+        }
+      }
+
+      bookEl.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        toggleBook();
+      });
+
+      bookEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleBook();
+        }
+      });
+
+      // ==========================================
+      // 5. SELF-WRITING TYPEWRITER PAD
+      // ==========================================
+      const notes = [
+        "Currently exploring AI/ML systems, robotics, and product management at Newton School of Technology.",
+        "2x podium finisher at LSR (DU) & TERI SAS — turning research and sustainability ideas into shipped decks.",
+        "60+ DSA problems solved across LeetCode, CodeChef & Codeforces. Always building, always learning."
+      ];
+
+      const typewriterEl = document.getElementById('typewriter-text');
+      const padEl = document.getElementById('typewriter-pad');
+      const stampEl = document.getElementById('ink-stamp');
+      const sealBtn = document.getElementById('seal-btn');
+      const waxSeal = document.getElementById('wax-seal');
+
+      let noteIdx = 0;
+      let charIdx = 0;
+
+      function typeNextChar() {
+        const currentNote = notes[noteIdx];
+        if (charIdx <= currentNote.length) {
+          typewriterEl.textContent = currentNote.slice(0, charIdx);
+          if (charIdx % 3 === 0) playTick();
+          charIdx++;
+          setTimeout(typeNextChar, 32);
+        } else {
+          stampEl.classList.add('is-stamped');
+          setTimeout(() => {
+            stampEl.classList.remove('is-stamped');
+            charIdx = 0;
+            noteIdx = (noteIdx + 1) % notes.length;
+            setTimeout(typeNextChar, 500);
+          }, 2600);
+        }
+      }
+
+      setTimeout(typeNextChar, 1700);
+
+      sealBtn.addEventListener('click', () => {
+        playClick();
+        padEl.classList.toggle('is-sealed');
+        waxSeal.classList.toggle('is-visible');
+        sealBtn.textContent = waxSeal.classList.contains('is-visible') ? 'Sealed' : 'Seal Note';
+      });
+
+      // ==========================================
+      // 6. GSAP SCROLLTRIGGER REVEALS
+      // ==========================================
+      if (window.gsap && window.ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.utils.toArray('.reveal-up').forEach((el) => {
+          gsap.from(el, {
+            y: 36,
+            opacity: 0,
+            duration: 0.85,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 86%',
+              once: true,
+            },
+          });
+        });
+      }
+    });
+  </script>
+</body>
+</html>
